@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sana Özel | Özür Dilerim</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Caveat (El Yazısı), Playfair Display & Cormorant Garamond -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Playfair+Display:ital,wght@0,500;0,600;1,400&display=swap" rel="stylesheet">
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --bg-center: #633144;
+            --bg-mid: #3a1927;
+            --bg-edge: #1c0a12;
+        }
+
+        body {
+            font-family: 'Cormorant Garamond', serif;
+            background: radial-gradient(circle at 50% 42%, var(--bg-center) 0%, var(--bg-mid) 52%, var(--bg-edge) 100%);
+            min-height: 100vh;
+            overflow: hidden;
+            user-select: none;
+        }
+
+        .font-handwriting {
+            font-family: 'Caveat', cursive;
+        }
+
+        .font-serif-title {
+            font-family: 'Playfair Display', serif;
+        }
+
+        /* Buket Gölgesi ve Derinlik */
+        .bouquet-shadow {
+            filter: drop-shadow(0 20px 35px rgba(15, 4, 9, 0.65));
+        }
+
+        /* Zarf Konteyneri ve Giriş Animasyonu */
+        #envelopeWrapper {
+            opacity: 0;
+            transform: translateY(24px) scale(0.92);
+            pointer-events: none;
+            transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1), 
+                        transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        #envelopeWrapper.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            pointer-events: auto;
+        }
+
+        /* 3D Zarf Yapısı */
+        .envelope-box {
+            position: relative;
+            width: 156px;
+            height: 102px;
+            background: linear-gradient(145deg, #f7efe8 0%, #e7d6c9 100%);
+            border-radius: 8px;
+            box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.35) inset;
+            cursor: pointer;
+            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.35s ease;
+            animation: softPulse 3s infinite ease-in-out;
+        }
+
+        .envelope-box:hover {
+            transform: translateY(-4px) scale(1.04);
+            box-shadow: 0 24px 44px rgba(0, 0, 0, 0.55), 0 0 25px rgba(244, 184, 204, 0.35);
+            animation-play-state: paused;
+        }
+
+        @keyframes softPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.035); }
+        }
+
+        /* Zarf Üst Kapağı (3D Dönüş) */
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 58px;
+            background: linear-gradient(180deg, #efe2d7 0%, #dcc6b6 100%);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top center;
+            transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 4;
+            filter: drop-shadow(0 3px 4px rgba(0,0,0,0.12));
+        }
+
+        .envelope-box.open .envelope-flap {
+            transform: rotateX(180deg);
+            z-index: 1;
+        }
+
+        /* Zarf Yan ve Alt Katmanları */
+        .envelope-pocket {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, transparent 40%, #e5d2c3 100%);
+            clip-path: polygon(0 0, 50% 54%, 100% 0, 100% 100%, 0 100%);
+            border-radius: 8px;
+            z-index: 3;
+        }
+
+        .envelope-inner-paper {
+            position: absolute;
+            left: 10px;
+            right: 10px;
+            bottom: 8px;
+            height: 75px;
+            background: #fffcf9;
+            border-radius: 4px;
+            z-index: 2;
+            transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.08);
+        }
+
+        .envelope-box.open .envelope-inner-paper {
+            transform: translateY(-34px);
+        }
+
+        /* Balmumu Kalp Mührü */
+        .wax-seal {
+            position: absolute;
+            top: 44px;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 34px;
+            height: 34px;
+            background: radial-gradient(circle at 35% 35%, #b9385b 0%, #7d1b36 75%, #5c1025 100%);
+            border-radius: 50%;
+            z-index: 5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 10px rgba(61, 8, 23, 0.45), 0 0 0 2px rgba(255, 220, 228, 0.25) inset;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .envelope-box.open .wax-seal {
+            opacity: 0;
+            transform: translate(-50%, -50%) scale(0.6);
+        }
+
+        /* Açılan Mektup Modalı ve Kağıt Dokusu */
+        #letterModal {
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.45s ease;
+        }
+
+        #letterModal.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .letter-sheet {
+            background-color: #fcf8f3;
+            background-image: 
+                radial-gradient(rgba(166, 124, 138, 0.08) 1px, transparent 0),
+                linear-gradient(180deg, rgba(255,255,255,0.8) 0%, rgba(244,234,225,0.6) 100%);
+            background-size: 20px 20px, 100% 100%;
+            box-shadow: 
+                0 25px 60px -12px rgba(0, 0, 0, 0.65),
+                0 0 0 1px rgba(214, 188, 173, 0.6) inset;
+            transform: translateY(45px) scale(0.94);
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+            user-select: text;
+        }
+
+        #letterModal.active .letter-sheet {
+            transform: translateY(0) scale(1);
+        }
+
+        /* Düzenlenebilir alan odak stili */
+        [contenteditable="true"]:focus {
+            outline: none;
+            background: rgba(185, 56, 91, 0.04);
+            border-radius: 8px;
+        }
+
+        /* İnce kaydırma çubuğu */
+        .letter-scroll::-webkit-scrollbar {
+            width: 4px;
+        }
+        .letter-scroll::-webkit-scrollbar-thumb {
+            background: rgba(157, 78, 105, 0.3);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="relative w-full h-screen flex flex-col items-center justify-between py-4 px-4">
+
+    <!-- Arka Plan Parıltı Parçacıkları -->
+    <canvas id="sparkleCanvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+    <!-- Üst Zarif Başlık (Buket açılınca belirir) -->
+    <header id="topTitle" class="z-10 text-center mt-2 opacity-0 transition-opacity duration-1000">
+        <p class="text-xs sm:text-sm tracking-[0.25em] uppercase text-pink-200/70 font-sans">
+            Adel'e
+        </p>
+    </header>
+
+    <!-- Ana Buket Tuvali -->
+    <main class="relative z-10 flex-1 w-full max-w-xl flex items-center justify-center my-auto">
+        <canvas id="bouquetCanvas" class="w-full h-full max-h-[68vh] bouquet-shadow cursor-pointer touch-none"></canvas>
+    </main>
+
+    <!-- Alt Kısım: Animasyon Sonrası Beliren Mühürlü Zarf -->
+    <footer class="z-20 pb-4 sm:pb-6 flex flex-col items-center justify-center min-h-[145px]">
+        <div id="envelopeWrapper" class="flex flex-col items-center gap-2.5">
+            <div id="envelopeBox" class="envelope-box" role="button" tabindex="0" aria-label="Özür mektubunu aç">
+                <div class="envelope-flap"></div>
+                <div class="envelope-inner-paper"></div>
+                <div class="envelope-pocket"></div>
+                <div class="wax-seal">
+                    <i class="fa-solid fa-heart text-pink-100 text-xs"></i>
+                </div>
+            </div>
+            <span class="text-xs sm:text-sm text-pink-100/80 tracking-wide font-serif italic animate-pulse">
+                Sana bir notum var, zarfa dokun...
+            </span>
+        </div>
+    </footer>
+
+    <!-- Açılan Özür Mektubu Modalı -->
+    <div id="letterModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-black/60 backdrop-blur-sm">
+        <div class="letter-sheet relative w-full max-w-lg rounded-2xl p-6 sm:p-10 text-[#3b1c26] max-h-[85vh] flex flex-col">
+            
+            <!-- Sağ Üst Kapatma / Zarfa Geri Koyma Butonu -->
+            <button id="closeLetterBtn" title="Mektubu kapat" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-[#efe3da] hover:bg-[#e3cfc2] text-[#6e3547] flex items-center justify-center transition-colors shadow-sm cursor-pointer">
+                <i class="fa-solid fa-xmark text-base"></i>
+            </button>
+
+            <!-- Mektup Üst Süslemesi -->
+            <div class="flex items-center gap-2 text-[#9e4763] text-xs uppercase tracking-[0.2em] font-sans font-semibold mb-3">
+                <span>✦</span>
+                <span>Kalbimden Sana</span>
+            </div>
+
+            <!-- Düzenlenebilir İçten Özür Mesajı -->
+            <div class="letter-scroll overflow-y-auto pr-1 flex-1">
+                <div id="apologyMessage" contenteditable="true" spellcheck="false" class="font-handwriting text-2xl sm:text-[28px] leading-[1.45] text-[#2e131c] p-1 transition-colors">
+                    Seni kırdığım için gerçekten çok üzgünüm...<br><br>
+                    Benim için her şeyden çok değerlisin; kalbini kırmak, seni üzmek isteyeceğim en son şey bile değildi. Keşke o anı geri alabilsem.<br><br>
+                    Bu beyaz lilyumlar kadar temiz bir başlangıç yapalım istiyorum. Affet beni... 🤍
+                </div>
+            </div>
+
+            <!-- Alt İmza & Düzenleme İpucu -->
+            <div class="mt-5 pt-3 border-t border-[#d8c1b4]/60 flex items-center justify-between text-xs text-[#7d4959] font-serif italic">
+                <span>Kcn</span>
+                <span class="text-base not-italic">🤍</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * 1. ARKA PLAN SÜZÜLEN IŞILTI PARÇACIKLARI (AMBIENT SPARKLES)
+         * ============================================================================
+         */
+        const sparkleCanvas = document.getElementById('sparkleCanvas');
+        const sCtx = sparkleCanvas.getContext('2d');
+        let sWidth, sHeight;
+        let ambientParticles = [];
+
+        function initSparkles() {
+            sWidth = sparkleCanvas.width = window.innerWidth;
+            sHeight = sparkleCanvas.height = window.innerHeight;
+            ambientParticles = [];
+
+            const colors = ['#ffd6e4', '#f8bbd0', '#fff0f5', '#f3c6d3'];
+            const count = Math.min(38, Math.floor((sWidth * sHeight) / 28000));
+
+            for (let i = 0; i < count; i++) {
+                ambientParticles.push({
+                    x: Math.random() * sWidth,
+                    y: Math.random() * sHeight,
+                    r: 1 + Math.random() * 2.4,
+                    alpha: 0.15 + Math.random() * 0.45,
+                    vy: -0.18 - Math.random() * 0.3,
+                    vx: (Math.random() - 0.5) * 0.25,
+                    pulseSpeed: 0.015 + Math.random() * 0.02,
+                    phase: Math.random() * Math.PI * 2,
+                    color: colors[Math.floor(Math.random() * colors.length)]
+                });
+            }
+        }
+
+        function animateSparkles() {
+            sCtx.clearRect(0, 0, sWidth, sHeight);
+
+            for (const p of ambientParticles) {
+                p.y += p.vy;
+                p.x += p.vx;
+                p.phase += p.pulseSpeed;
+
+                if (p.y < -10) p.y = sHeight + 10;
+                if (p.x < -10) p.x = sWidth + 10;
+                if (p.x > sWidth + 10) p.x = -10;
+
+                const currentAlpha = p.alpha * (0.65 + 0.35 * Math.sin(p.phase));
+                sCtx.save();
+                sCtx.globalAlpha = currentAlpha;
+                sCtx.fillStyle = p.color;
+                sCtx.shadowBlur = 8;
+                sCtx.shadowColor = p.color;
+                sCtx.beginPath();
+                sCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                sCtx.fill();
+                sCtx.restore();
+            }
+
+            requestAnimationFrame(animateSparkles);
+        }
+
+        /**
+         * ============================================================================
+         * 2. ADIM ADIM AÇAN LİLYUM (ZAMBAK) BUKETİ MOTORU
+         * ============================================================================
+         */
+        const bCanvas = document.getElementById('bouquetCanvas');
+        const bCtx = bCanvas.getContext('2d');
+        let bLogicalW = 500;
+        let bLogicalH = 600;
+
+        // Buket verileri
+        let stems = [];
+        let leaves = [];
+        let lilies = [];
+        let clickSparkles = [];
+
+        // Zamanlama kontrolü
+        let animationStartTime = null;
+        let envelopeShown = false;
+
+        // Yardımcı easing fonksiyonları
+        function easeOutCubic(t) {
+            return 1 - Math.pow(1 - Math.min(1, Math.max(0, t)), 3);
+        }
+
+        function easeOutBack(t) {
+            const clamped = Math.min(1, Math.max(0, t));
+            const c1 = 1.70158;
+            const c3 = c1 + 1;
+            return 1 + c3 * Math.pow(clamped - 1, 3) + c1 * Math.pow(clamped - 1, 2);
+        }
+
+        // Tuval boyutlandırma ve buket geometrisini hazırlama
+        function setupBouquet() {
+            const rect = bCanvas.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            bLogicalW = rect.width || 400;
+            bLogicalH = rect.height || 520;
+
+            bCanvas.width = bLogicalW * dpr;
+            bCanvas.height = bLogicalH * dpr;
+            bCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+            buildBouquetGeometry();
+        }
+
+        function buildBouquetGeometry() {
+            stems = [];
+            leaves = [];
+            lilies = [];
+
+            const cx = bLogicalW / 2;
+            const baseBottomY = bLogicalH * 0.90;
+            const tieY = bLogicalH * 0.67;
+            const flowerCenterY = bLogicalH * 0.37;
+
+            // Ekran genişliğine göre ölçek faktörü
+            const responsiveScale = Math.min(bLogicalW / 440, bLogicalH / 540);
+
+            // 9 adet zarif Lilyum yerleşimi (merkezden dışa doğru katmanlı)
+            const lilyConfigs = [
+                // Merkez odak lilyumlar (önce açılır)
+                { dx: 0,    dy: -8,   scale: 1.08, rot: 0.05,  tint: '#fff5f8', delay: 1.45, order: 3 },
+                { dx: -48,  dy: -36,  scale: 0.96, rot: -0.35, tint: '#fce7ef', delay: 1.65, order: 2 },
+                { dx: 50,   dy: -32,  scale: 0.98, rot: 0.42,  tint: '#fff7fa', delay: 1.80, order: 2 },
+                // Orta halka lilyumlar
+                { dx: -44,  dy: 32,   scale: 0.92, rot: -0.55, tint: '#fae1eb', delay: 1.95, order: 4 },
+                { dx: 46,   dy: 34,   scale: 0.94, rot: 0.48,  tint: '#fff4f7', delay: 2.10, order: 4 },
+                { dx: 0,    dy: -76,  scale: 0.90, rot: -0.12, tint: '#fbe5ee', delay: 2.25, order: 1 },
+                // Dış taç lilyumlar (son açılır)
+                { dx: -86,  dy: -4,   scale: 0.86, rot: -0.75, tint: '#fff6f9', delay: 2.40, order: 2 },
+                { dx: 88,   dy: -2,   scale: 0.86, rot: 0.72,  tint: '#fae2ec', delay: 2.55, order: 2 },
+                { dx: 0,    dy: 58,   scale: 0.88, rot: 0.18,  tint: '#fff2f6', delay: 2.70, order: 5 }
+            ];
+
+            lilyConfigs.forEach((cfg, idx) => {
+                const targetX = cx + cfg.dx * responsiveScale;
+                const targetY = flowerCenterY + cfg.dy * responsiveScale;
+
+                // Sap eğrisi (alttan başlar, fiyonktan geçer, çiçeğe ulaşır)
+                const startX = cx + (cfg.dx * 0.16) * responsiveScale;
+                const cpX = cx + (cfg.dx * 0.42) * responsiveScale;
+                const cpY = tieY - (tieY - targetY) * 0.45;
+
+                stems.push({
+                    startX,
+                    startY: baseBottomY,
+                    cpX,
+                    cpY,
+                    endX: targetX,
+                    endY: targetY,
+                    delay: 0.15 + idx * 0.06,
+                    duration: 0.85,
+                    swayPhase: idx * 0.65
+                });
+
+                // Her sap üzerine 2-3 zarif uzun lilyum yaprağı ekle
+                const leafTValues = idx % 2 === 0 ? [0.48, 0.72] : [0.42, 0.66, 0.82];
+                leafTValues.forEach((tVal, lIdx) => {
+                    const lx = (1 - tVal) * (1 - tVal) * startX + 2 * (1 - tVal) * tVal * cpX + tVal * tVal * targetX;
+                    const ly = (1 - tVal) * (1 - tVal) * baseBottomY + 2 * (1 - tVal) * tVal * cpY + tVal * tVal * targetY;
+                    const side = (idx + lIdx) % 2 === 0 ? 1 : -1;
+
+                    leaves.push({
+                        x: lx,
+                        y: ly,
+                        angle: side * (0.45 + (lIdx * 0.18)) + (cfg.dx * 0.003),
+                        length: (42 + (lIdx % 2) * 14) * responsiveScale,
+                        width: 11 * responsiveScale,
+                        delay: 0.75 + idx * 0.06 + lIdx * 0.09,
+                        duration: 0.65,
+                        swayPhase: idx * 0.5 + lIdx
+                    });
+                });
+
+                lilies.push({
+                    x: targetX,
+                    y: targetY,
+                    scale: cfg.scale * responsiveScale,
+                    baseRot: cfg.rot,
+                    tint: cfg.tint,
+                    delay: cfg.delay,
+                    duration: 0.85,
+                    order: cfg.order,
+                    swayPhase: idx * 0.8
+                });
+            });
+
+            // Çiçekleri derinlik sırasına göre diz (üsttekiler arkada, alttakiler önde)
+            lilies.sort((a, b) => a.order - b.order);
+        }
+
+        // İkinci dereceden Bezier eğrisini kısmi olarak (0 -> progress) çizme
+        function drawPartialQuadraticCurve(ctx, x0, y0, cx, cy, x1, y1, progress) {
+            if (progress <= 0) return;
+            const t = Math.min(1, progress);
+
+            // De Casteljau algoritması ile alt eğri kontrol noktaları
+            const qx0 = x0 + (cx - x0) * t;
+            const qy0 = y0 + (cy - y0) * t;
+            const qx1 = cx + (x1 - cx) * t;
+            const qy1 = cy + (y1 - cy) * t;
+            const rx = qx0 + (qx1 - qx0) * t;
+            const ry = qy0 + (qy1 - qy0) * t;
+
+            ctx.beginPath();
+            ctx.moveTo(x0, y0);
+            ctx.quadraticCurveTo(qx0, qy0, rx, ry);
+            ctx.stroke();
+        }
+
+        // Zarif İnce Uzun Lilyum Yaprağı Çizimi
+        function drawLilyLeaf(ctx, leaf, progress, sway) {
+            if (progress <= 0) return;
+            const p = easeOutBack(progress);
+
+            ctx.save();
+            ctx.translate(leaf.x, leaf.y);
+            ctx.rotate(leaf.angle + sway * 0.8);
+            ctx.scale(p, p);
+
+            const len = leaf.length;
+            const w = leaf.width;
+
+            // Yaprak gövdesi gradyanı
+            const grad = ctx.createLinearGradient(0, 0, 0, -len);
+            grad.addColorStop(0, '#274e37');
+            grad.addColorStop(0.6, '#3d7453');
+            grad.addColorStop(1, '#589970');
+
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(w, -len * 0.3, w * 0.8, -len * 0.75, 0, -len);
+            ctx.bezierCurveTo(-w * 0.8, -len * 0.75, -w, -len * 0.3, 0, 0);
+            ctx.fill();
+
+            // Orta yaprak damarı
+            ctx.strokeStyle = 'rgba(182, 230, 198, 0.35)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, -2);
+            ctx.lineTo(0, -len * 0.85);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // Buket Kurdelesi ve Fiyonk Çizimi
+        function drawRibbon(ctx, progress, time) {
+            if (progress <= 0) return;
+            const p = easeOutBack(progress);
+            const cx = bLogicalW / 2;
+            const tieY = bLogicalH * 0.67;
+            const scale = Math.min(bLogicalW / 440, bLogicalH / 540);
+
+            ctx.save();
+            ctx.translate(cx, tieY);
+            ctx.scale(p * scale, p * scale);
+
+            // Kurdele sargı bandı
+            const bandGrad = ctx.createLinearGradient(-22, 0, 22, 0);
+            bandGrad.addColorStop(0, '#c48f9f');
+            bandGrad.addColorStop(0.5, '#f7e1e8');
+            bandGrad.addColorStop(1, '#b57b8d');
+
+            ctx.fillStyle = bandGrad;
+            ctx.beginPath();
+            ctx.roundRect(-20, -7, 40, 14, 6);
+            ctx.fill();
+
+            // Sarkan kurdele uçları (rüzgarda hafif dalgalanır)
+            const wave = Math.sin(time * 2.2) * 3;
+            ctx.fillStyle = '#e5bcc9';
+
+            // Sol kuyruk
+            ctx.beginPath();
+            ctx.moveTo(-4, 4);
+            ctx.quadraticCurveTo(-18 + wave, 35, -26 + wave * 1.4, 66);
+            ctx.lineTo(-14 + wave * 1.2, 62);
+            ctx.quadraticCurveTo(-8 + wave * 0.5, 32, 0, 6);
+            ctx.fill();
+
+            // Sağ kuyruk
+            ctx.beginPath();
+            ctx.moveTo(4, 4);
+            ctx.quadraticCurveTo(18 + wave, 35, 26 + wave * 1.4, 66);
+            ctx.lineTo(14 + wave * 1.2, 62);
+            ctx.quadraticCurveTo(8 + wave * 0.5, 32, 0, 6);
+            ctx.fill();
+
+            // Sol fiyonk halkası
+            ctx.fillStyle = '#f5d5df';
+            ctx.strokeStyle = '#c48a9c';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(-28, -22, -44, 14, -4, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            // Sağ fiyonk halkası
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.bezierCurveTo(28, -22, 44, 14, 4, 4);
+            ctx.fill();
+            ctx.stroke();
+
+            // Orta düğüm
+            ctx.fillStyle = '#fae6ec';
+            ctx.beginPath();
+            ctx.roundRect(-7, -6, 14, 12, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // Detaylı 6 Taç Yapraklı, Benekli ve Stamenli Lilyum (Zambak) Çizimi
+        function drawLilyFlower(ctx, lily, progress, time) {
+            if (progress <= 0) return;
+
+            const openEase = easeOutBack(progress);
+            const alpha = Math.min(1, progress * 1.6);
+            const sway = Math.sin(time * 1.6 + lily.swayPhase) * 0.045;
+            // Açılırken hafif dönme efekti
+            const spinOffset = (1 - easeOutCubic(progress)) * -0.45;
+
+            ctx.save();
+            ctx.globalAlpha = alpha;
+            ctx.translate(lily.x, lily.y);
+            ctx.rotate(lily.baseRot + sway + spinOffset);
+            ctx.scale(lily.scale * openEase, lily.scale * openEase);
+
+            const petalLength = 54;
+            const petalWidth = 19;
+
+            // 6 taç yaprak: 3 dış yaprak (0, 2, 4) ve 3 iç yaprak (1, 3, 5)
+            for (let layer = 0; layer < 2; layer++) {
+                for (let i = 0; i < 3; i++) {
+                    const petalIndex = layer + i * 2;
+                    const angle = (petalIndex * Math.PI) / 3;
+
+                    ctx.save();
+                    ctx.rotate(angle);
+
+                    // Taç yaprak renk gradyanı (merkezde yumuşak yeşil-pembe, uçlara doğru saf beyaz)
+                    const pGrad = ctx.createLinearGradient(0, 0, 0, -petalLength);
+                    pGrad.addColorStop(0, '#d8e3c5');
+                    pGrad.addColorStop(0.22, '#f5c6d6');
+                    pGrad.addColorStop(0.55, lily.tint);
+                    pGrad.addColorStop(1, '#ffffff');
+
+                    ctx.fillStyle = pGrad;
+                    ctx.strokeStyle = 'rgba(216, 162, 180, 0.45)';
+                    ctx.lineWidth = 0.9;
+
+                    // Sivri uçlu zarif zambak taç yaprağı formu
+                    const wMod = layer === 0 ? 0.92 : 1.05;
+                    ctx.beginPath();
+                    ctx.moveTo(0, 0);
+                    ctx.bezierCurveTo(
+                        petalWidth * wMod, -petalLength * 0.28,
+                        petalWidth * 0.85 * wMod, -petalLength * 0.75,
+                        0, -petalLength
+                    );
+                    ctx.bezierCurveTo(
+                        -petalWidth * 0.85 * wMod, -petalLength * 0.75,
+                        -petalWidth * wMod, -petalLength * 0.28,
+                        0, 0
+                    );
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Taç yaprak orta damarı
+                    ctx.strokeStyle = 'rgba(224, 152, 176, 0.4)';
+                    ctx.lineWidth = 1.1;
+                    ctx.beginPath();
+                    ctx.moveTo(0, -4);
+                    ctx.lineTo(0, -petalLength * 0.82);
+                    ctx.stroke();
+
+                    // Lilyuma özgü karakteristik koyu pembe/mürdüm benekler
+                    ctx.fillStyle = 'rgba(158, 58, 92, 0.55)';
+                    const spots = [
+                        { x: -3.2, y: -15, r: 1.1 },
+                        { x: 3.5,  y: -17, r: 1.2 },
+                        { x: -2.0, y: -22, r: 1.0 },
+                        { x: 2.5,  y: -25, r: 1.1 },
+                        { x: -4.2, y: -20, r: 0.9 },
+                        { x: 1.2,  y: -13, r: 0.95 }
+                    ];
+                    for (const sp of spots) {
+                        ctx.beginPath();
+                        ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    ctx.restore();
+                }
+            }
+
+            // Çiçek Merkezi ve 6 İnce Uzun Organ (Stamen & Anter)
+            ctx.fillStyle = '#a3b87c';
+            ctx.beginPath();
+            ctx.arc(0, 0, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            const stamenCount = 6;
+            for (let s = 0; s < stamenCount; s++) {
+                const sAngle = (s / stamenCount) * Math.PI * 2 + 0.3;
+                const sLen = 22 + (s % 2) * 4;
+                const tipX = Math.cos(sAngle) * sLen;
+                const tipY = Math.sin(sAngle) * sLen;
+
+                // İnce filament sapçığı
+                ctx.strokeStyle = '#d9e2bc';
+                ctx.lineWidth = 1.15;
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.quadraticCurveTo(tipX * 0.45, tipY * 0.45 - 3, tipX, tipY);
+                ctx.stroke();
+
+                // Ucundaki turuncu-kahve polen kesesi (anter)
+                ctx.save();
+                ctx.translate(tipX, tipY);
+                ctx.rotate(sAngle + 0.8);
+                ctx.fillStyle = '#c86428';
+                ctx.beginPath();
+                ctx.ellipse(0, 0, 3.2, 1.5, 0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            ctx.restore();
+        }
+
+        // Bukete tıklandığında saçılan parıltılar
+        function spawnTouchSparkles(x, y) {
+            const colors = ['#ffffff', '#ffd1e3', '#f8bbd0', '#ffe4b5'];
+            for (let i = 0; i < 16; i++) {
+                const angle = Math.random() * Math.PI * 2;
+                const speed = 1.2 + Math.random() * 3.5;
+                clickSparkles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 1,
+                    r: 1.8 + Math.random() * 2.8,
+                    life: 1,
+                    color: colors[Math.floor(Math.random() * colors.length)]
+                });
+            }
+        }
+
+        function updateAndDrawClickSparkles(ctx) {
+            for (let i = clickSparkles.length - 1; i >= 0; i--) {
+                const sp = clickSparkles[i];
+                sp.x += sp.vx;
+                sp.y += sp.vy;
+                sp.vy += 0.04;
+                sp.life -= 0.022;
+
+                if (sp.life <= 0) {
+                    clickSparkles.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = sp.life;
+                ctx.fillStyle = sp.color;
+                ctx.shadowBlur = 10;
+                ctx.shadowColor = sp.color;
+                ctx.beginPath();
+                ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        // Ana Render Döngüsü
+        function renderBouquetFrame(timestamp) {
+            if (!animationStartTime) animationStartTime = timestamp;
+            const elapsed = (timestamp - animationStartTime) / 1000; // Saniye cinsinden geçen süre
+
+            bCtx.clearRect(0, 0, bLogicalW, bLogicalH);
+
+            // 1. Adım: Sapların aşağıdan yukarı doğru uzaması
+            bCtx.lineCap = 'round';
+            stems.forEach((st, idx) => {
+                const prog = (elapsed - st.delay) / st.duration;
+                if (prog <= 0) return;
+
+                const swayX = Math.sin(elapsed * 1.5 + st.swayPhase) * 3.5 * Math.min(1, prog);
+                const stemGrad = bCtx.createLinearGradient(st.startX, st.startY, st.endX, st.endY);
+                stemGrad.addColorStop(0, '#224530');
+                stemGrad.addColorStop(0.5, '#356949');
+                stemGrad.addColorStop(1, '#4b8762');
+
+                bCtx.strokeStyle = stemGrad;
+                bCtx.lineWidth = idx === 0 ? 4.2 : 3.4;
+                drawPartialQuadraticCurve(
+                    bCtx,
+                    st.startX,
+                    st.startY,
+                    st.cpX + swayX * 0.5,
+                    st.cpY,
+                    st.endX + swayX,
+                    st.endY,
+                    easeOutCubic(prog)
+                );
+            });
+
+            // 2. Adım: Yaprakların dallarda belirmesi
+            leaves.forEach(leaf => {
+                const prog = (elapsed - leaf.delay) / leaf.duration;
+                const sway = Math.sin(elapsed * 1.7 + leaf.swayPhase) * 0.04;
+                drawLilyLeaf(bCtx, leaf, prog, sway);
+            });
+
+            // 3. Adım: Kurdele ve fiyongun belirmesi
+            const ribbonProg = (elapsed - 0.55) / 0.75;
+            drawRibbon(bCtx, ribbonProg, elapsed);
+
+            // 4. Adım: Lilyum çiçeklerinin merkezden dışa tek tek açması
+            lilies.forEach(lily => {
+                const prog = (elapsed - lily.delay) / lily.duration;
+                drawLilyFlower(bCtx, lily, prog, elapsed);
+            });
+
+            // Tıklama parıltıları
+            updateAndDrawClickSparkles(bCtx);
+
+            // 5. Adım: Buket tamamlandıktan sonra (~3.3 sn) zarfı ve başlığı yumuşakça göster
+            if (elapsed >= 3.35 && !envelopeShown) {
+                envelopeShown = true;
+                document.getElementById('envelopeWrapper').classList.add('visible');
+                document.getElementById('topTitle').style.opacity = '1';
+            }
+
+            requestAnimationFrame(renderBouquetFrame);
+        }
+
+        /**
+         * ============================================================================
+         * 3. ZARF VE ÖZÜR MEKTUBU ETKİLEŞİMLERİ
+         * ============================================================================
+         */
+        const envelopeBox = document.getElementById('envelopeBox');
+        const letterModal = document.getElementById('letterModal');
+        const closeLetterBtn = document.getElementById('closeLetterBtn');
+
+        function openEnvelopeAndLetter() {
+            envelopeBox.classList.add('open');
+            setTimeout(() => {
+                letterModal.classList.add('active');
+            }, 420);
+        }
+
+        function closeLetterAndEnvelope() {
+            letterModal.classList.remove('active');
+            setTimeout(() => {
+                envelopeBox.classList.remove('open');
+            }, 300);
+        }
+
+        envelopeBox.addEventListener('click', openEnvelopeAndLetter);
+        envelopeBox.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                openEnvelopeAndLetter();
+            }
+        });
+
+        closeLetterBtn.addEventListener('click', closeLetterAndEnvelope);
+
+        // Modal arka planına tıklayınca kapat
+        letterModal.addEventListener('click', (e) => {
+            if (e.target === letterModal) {
+                closeLetterAndEnvelope();
+            }
+        });
+
+        // ESC tuşu ile mektubu kapat
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && letterModal.classList.contains('active')) {
+                closeLetterAndEnvelope();
+            }
+        });
+
+        // Bukete dokunulduğunda parıltı saç
+        bCanvas.addEventListener('pointerdown', (e) => {
+            const rect = bCanvas.getBoundingClientRect();
+            spawnTouchSparkles(e.clientX - rect.left, e.clientY - rect.top);
+        });
+
+        // Pencere yeniden boyutlandırma
+        window.addEventListener('resize', () => {
+            initSparkles();
+            setupBouquet();
+        });
+
+        // Sayfa yüklendiğinde başlat
+        window.addEventListener('load', () => {
+            initSparkles();
+            animateSparkles();
+            setupBouquet();
+            requestAnimationFrame(renderBouquetFrame);
+        });
+    </script>
+</body>
+</html>
